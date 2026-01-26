@@ -38,6 +38,9 @@ app.get('/users', (c) => {
 
 app.get('/users/:id', (c) => {
   const id = parseInt(c.req.param('id'))
+  if (Number.isNaN(id)) {
+    return c.json({ error: 'Bad Request', message: 'Invalid user ID' }, 400)
+  }
   return c.json({ id, name: 'Sample User', email: 'user@example.com' })
 })
 
@@ -48,16 +51,26 @@ app.post('/users', async (c) => {
 
 app.put('/users/:id', async (c) => {
   const id = parseInt(c.req.param('id'))
+  if (Number.isNaN(id)) {
+    return c.json({ error: 'Bad Request', message: 'Invalid user ID' }, 400)
+  }
   const body = await c.req.json<User>()
   return c.json({ ...body, id })
 })
 
 app.delete('/users/:id', (c) => {
+  const id = parseInt(c.req.param('id'))
+  if (Number.isNaN(id)) {
+    return c.json({ error: 'Bad Request', message: 'Invalid user ID' }, 400)
+  }
   return c.body(null, 204)
 })
 
 app.get('/users/:userId/posts', (c) => {
   const userId = parseInt(c.req.param('userId'))
+  if (Number.isNaN(userId)) {
+    return c.json({ error: 'Bad Request', message: 'Invalid user ID' }, 400)
+  }
   return c.json([{ id: 1, userId, title: 'User Post', body: 'Content' }])
 })
 
@@ -72,6 +85,9 @@ app.get('/posts', (c) => {
 
 app.get('/posts/:id', (c) => {
   const id = parseInt(c.req.param('id'))
+  if (Number.isNaN(id)) {
+    return c.json({ error: 'Bad Request', message: 'Invalid post ID' }, 400)
+  }
   return c.json({ id, userId: 1, title: 'Sample Post', body: 'Post body' })
 })
 

@@ -404,6 +404,57 @@ describe('Error Handling', () => {
 
       expect(response.status).toBe(400)
     })
+
+    it('should return 400 for invalid user ID in GET /users/:id', async () => {
+      const response = await app.request('/users/abc')
+
+      expect(response.status).toBe(400)
+      const body = await response.json()
+      expect(body.error).toBe('Bad Request')
+      expect(body.message).toBe('Invalid user ID')
+    })
+
+    it('should return 400 for invalid user ID in PUT /users/:id', async () => {
+      const response = await app.request('/users/invalid', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Test', email: 'test@example.com' }),
+      })
+
+      expect(response.status).toBe(400)
+      const body = await response.json()
+      expect(body.error).toBe('Bad Request')
+      expect(body.message).toBe('Invalid user ID')
+    })
+
+    it('should return 400 for invalid user ID in DELETE /users/:id', async () => {
+      const response = await app.request('/users/not-a-number', {
+        method: 'DELETE',
+      })
+
+      expect(response.status).toBe(400)
+      const body = await response.json()
+      expect(body.error).toBe('Bad Request')
+      expect(body.message).toBe('Invalid user ID')
+    })
+
+    it('should return 400 for invalid user ID in GET /users/:userId/posts', async () => {
+      const response = await app.request('/users/xyz/posts')
+
+      expect(response.status).toBe(400)
+      const body = await response.json()
+      expect(body.error).toBe('Bad Request')
+      expect(body.message).toBe('Invalid user ID')
+    })
+
+    it('should return 400 for invalid post ID in GET /posts/:id', async () => {
+      const response = await app.request('/posts/not-valid')
+
+      expect(response.status).toBe(400)
+      const body = await response.json()
+      expect(body.error).toBe('Bad Request')
+      expect(body.message).toBe('Invalid post ID')
+    })
   })
 
   describe('404 Not Found', () => {
