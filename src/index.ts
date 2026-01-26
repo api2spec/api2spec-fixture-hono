@@ -2,6 +2,14 @@ import { Hono } from 'hono'
 
 const app = new Hono()
 
+// Error handler for JSON parse errors and other errors
+app.onError((err, c) => {
+  if (err instanceof SyntaxError) {
+    return c.json({ error: 'Bad Request', message: 'Invalid JSON' }, 400)
+  }
+  return c.json({ error: 'Internal Server Error', message: err.message }, 500)
+})
+
 interface User {
   id: number
   name: string
@@ -71,6 +79,9 @@ app.post('/posts', async (c) => {
   const body = await c.req.json<Post>()
   return c.json({ ...body, id: 1 }, 201)
 })
+
+// Export app for testing
+export { app }
 
 export default {
   port: 8080,
